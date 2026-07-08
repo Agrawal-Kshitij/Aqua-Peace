@@ -1,0 +1,110 @@
+import { motion } from 'framer-motion';
+import { Menu, X, Sparkles, ShoppingBag, UserCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+
+const navItems = [
+  { name: 'Home', path: '/' },
+  { name: 'Products', path: '/products' },
+  { name: 'About', path: '/about' },
+  { name: 'Contact', path: '/contact' },
+];
+
+export function Layout({ children }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
+
+  return (
+    <div className="min-h-screen bg-transparent text-slate-900">
+      <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/90 shadow-sm backdrop-blur-xl' : 'bg-transparent'}`}>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="rounded-2xl bg-gradient-to-br from-brand-500 to-cyan-400 p-2.5 text-white shadow-soft">
+              <Sparkles size={18} />
+            </div>
+            <div>
+              <p className="font-display text-lg font-semibold tracking-tight">Peace Aqua</p>
+              <p className="text-xs text-slate-500">Pure. Elevated. Delivered.</p>
+            </div>
+          </Link>
+
+          <nav className="hidden items-center gap-7 md:flex">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                className={({ isActive }) =>
+                  `text-sm font-medium transition ${isActive ? 'text-brand-700' : 'text-slate-600 hover:text-slate-900'}`
+                }
+              >
+                {item.name}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link to="/cart" className="hidden rounded-full border border-slate-200 bg-white/80 p-2.5 text-slate-700 shadow-sm transition hover:border-brand-200 hover:text-brand-700 sm:inline-flex">
+              <ShoppingBag size={18} />
+            </Link>
+            <Link to="/login" className="hidden rounded-full border border-slate-200 bg-white/80 p-2.5 text-slate-700 shadow-sm transition hover:border-brand-200 hover:text-brand-700 sm:inline-flex">
+              <UserCircle2 size={18} />
+            </Link>
+            <button className="rounded-full border border-slate-200 bg-white/80 p-2.5 text-slate-700 shadow-sm transition hover:border-brand-200 hover:text-brand-700 md:hidden" onClick={() => setIsOpen((v) => !v)}>
+              {isOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </div>
+
+        {isOpen && (
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="border-t border-white/80 bg-white/95 px-4 py-4 shadow-lg md:hidden">
+            <div className="flex flex-col gap-3">
+              {navItems.map((item) => (
+                <NavLink key={item.path} to={item.path} className="rounded-2xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50">
+                  {item.name}
+                </NavLink>
+              ))}
+              <Link to="/cart" className="rounded-2xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50">Cart</Link>
+              <Link to="/login" className="rounded-2xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-brand-50">Login</Link>
+            </div>
+          </motion.div>
+        )}
+      </header>
+
+      <main>{children}</main>
+
+      <footer className="border-t border-slate-200/70 bg-white/70 px-4 py-12 backdrop-blur-xl sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-3">
+          <div>
+            <p className="font-display text-xl font-semibold">Peace Aqua</p>
+            <p className="mt-3 max-w-sm text-sm leading-7 text-slate-600">Premium bottled water rituals for homes, offices, and elevated daily life.</p>
+          </div>
+          <div>
+            <p className="font-semibold">Explore</p>
+            <div className="mt-3 flex flex-col gap-2 text-sm text-slate-600">
+              <Link to="/products" className="hover:text-brand-700">Products</Link>
+              <Link to="/about" className="hover:text-brand-700">About</Link>
+              <Link to="/contact" className="hover:text-brand-700">Contact</Link>
+            </div>
+          </div>
+          <div>
+            <p className="font-semibold">Stay in touch</p>
+            <p className="mt-3 text-sm text-slate-600">hello@peaceaqua.com</p>
+            <p className="text-sm text-slate-600">+1 (800) 555-0199</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
