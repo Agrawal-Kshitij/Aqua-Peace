@@ -6,22 +6,22 @@ const productValidation = {
       'string.empty': 'Product name is required',
       'string.max': 'Product name cannot exceed 100 characters',
     }),
-    size: Joi.string()
+    bottleSize: Joi.string()
       .valid('250ml', '500ml', '750ml', '1L', '1.5L', '2L')
       .required()
       .messages({
-        'any.only': 'Size must be one of: 250ml, 500ml, 750ml, 1L, 1.5L, 2L',
-        'string.empty': 'Size is required',
+        'any.only': 'Bottle size must be one of: 250ml, 500ml, 750ml, 1L, 1.5L, 2L',
+        'string.empty': 'Bottle size is required',
       }),
-    packSize: Joi.number().positive().required().messages({
-      'number.positive': 'Pack size must be a positive number',
-      'number.base': 'Pack size must be a number',
-      'any.required': 'Pack size is required',
+    bottlesPerBox: Joi.number().positive().required().messages({
+      'number.positive': 'Bottles per box must be a positive number',
+      'number.base': 'Bottles per box must be a number',
+      'any.required': 'Bottles per box is required',
     }),
-    mrp: Joi.number().positive().required().messages({
-      'number.positive': 'MRP must be a positive number',
-      'number.base': 'MRP must be a number',
-      'any.required': 'MRP is required',
+    mrpPerBottle: Joi.number().positive().required().messages({
+      'number.positive': 'MRP per bottle must be a positive number',
+      'number.base': 'MRP per bottle must be a number',
+      'any.required': 'MRP per bottle is required',
     }),
     wholesalePrice: Joi.number().positive().required().messages({
       'number.positive': 'Wholesale price must be a positive number',
@@ -40,24 +40,18 @@ const productValidation = {
     description: Joi.string().max(1000).messages({
       'string.max': 'Description cannot exceed 1000 characters',
     }),
-    category: Joi.string()
-      .valid('standard', 'premium', 'bulk')
-      .messages({
-        'any.only': 'Category must be one of: standard, premium, bulk',
-      }),
   }),
 
   update: Joi.object({
     name: Joi.string().max(100),
-    size: Joi.string().valid('250ml', '500ml', '750ml', '1L', '1.5L', '2L'),
-    packSize: Joi.number().positive(),
-    mrp: Joi.number().positive(),
+    bottleSize: Joi.string().valid('250ml', '500ml', '750ml', '1L', '1.5L', '2L'),
+    bottlesPerBox: Joi.number().positive(),
+    mrpPerBottle: Joi.number().positive(),
     wholesalePrice: Joi.number().positive(),
     stock: Joi.number().min(0),
     image: Joi.string().uri(),
     description: Joi.string().max(1000),
-    category: Joi.string().valid('standard', 'premium', 'bulk'),
-    isActive: Joi.boolean(),
+    isAvailable: Joi.boolean(),
   }).min(1),
 };
 

@@ -12,12 +12,13 @@ const router = express.Router();
 
 // Public routes
 router.get('/', getAllProducts);
-router.get('/category/:category', getProductsByCategory);
+router.get('/category/:category', getProductsByCategory);  // Define before /:id to avoid conflicts
 router.get('/:id', getProductById);
 
-// Admin routes (will add authentication middleware later)
+// Admin routes (authentication middleware to be added later)
 router.post('/', createProduct);
 router.put('/:id', updateProduct);
+router.patch('/:id', updateProduct);  // Alias for partial updates
 router.delete('/:id', deleteProduct);
 
 export default router;

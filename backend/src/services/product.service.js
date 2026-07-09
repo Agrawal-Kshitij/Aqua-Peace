@@ -14,13 +14,12 @@ export const getAllProducts = async (filters = {}, page = 1, limit = 10) => {
   try {
     const skip = (page - 1) * limit;
 
-    // Build query filters
-    const query = { isActive: true };
+    // Build query filters - default to available products
+    const query = filters.isAvailable !== false ? { isAvailable: true } : {};
 
-    if (filters.category) query.category = filters.category;
-    if (filters.size) query.size = filters.size;
+    if (filters.bottleSize) query.bottleSize = filters.bottleSize;
     if (filters.name) {
-      query.name = { $regex: filters.name, $options: 'i' };
+      query.name = filters.name;
     }
 
     const total = await Product.countDocuments(query);
@@ -82,7 +81,7 @@ export const deleteProduct = async (productId) => {
   try {
     const product = await Product.findByIdAndUpdate(
       productId,
-      { isActive: false },
+      { isAvailable: false },
       { new: true }
     );
 
@@ -98,7 +97,19 @@ export const deleteProduct = async (productId) => {
 
 export const getProductsByCategory = async (category, limit = 10) => {
   try {
-    const products = await Product.find({ category, isActive: true })
+    const products = await Product.find({ category, isAvailable: true })
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+    return products;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getProductsByBottleSize = async (bottleSize, limit = 10) => {
+  try {
+    const products = await Product.find({ bottleSize, isAvailable: true })
       .limit(limit)
       .sort({ createdAt: -1 });
 

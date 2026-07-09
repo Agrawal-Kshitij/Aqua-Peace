@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Globe2, Sparkles, BadgeCheck, Droplets } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '../components/ui/button';
 import { SectionHeading } from '../components/SectionHeading';
-import { products, features, testimonials } from '../data/mockData';
+import { features, testimonials } from '../data/mockData';
+import { productAPI } from '../services/api';
 
 // Skeleton Card Component
 const SkeletonCard = () => (
@@ -34,7 +36,27 @@ const faqs = [
 ];
 
 export default function Home() {
-  const isLoading = false; // Set based on your actual loading state
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      setIsLoading(true);
+      const response = await productAPI.getAll(1, 3);
+      if (response.data && response.data.data && response.data.data.products) {
+        setProducts(response.data.data.products);
+      }
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setProducts([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -75,12 +97,12 @@ export default function Home() {
           <SectionHeading eyebrow="Products" title="Our Wholesale Offerings" />
           <div className="mt-12 grid gap-8 md:grid-cols-2">
             {products.map((product) => (
-              <div key={product.id} className="rounded-2xl border border-blue-100 bg-white p-8 shadow-soft">
+              <div key={product._id} className="rounded-2xl border border-blue-100 bg-white p-8 shadow-soft">
                 <h3 className="font-display text-2xl font-bold text-primary">{product.name}</h3>
-                <p className="mt-2 text-sm text-slate-600">Box: {product.box_quantity} bottles</p>
-                <p className="mt-4 text-lg font-semibold">₹{product.wholesale_price}/box</p>
+                <p className="mt-2 text-sm text-slate-600">Box: {product.bottlesPerBox} bottles</p>
+                <p className="mt-4 text-lg font-semibold">₹{product.wholesalePrice}/box</p>
                 <Button asChild className="mt-6 w-full">
-                  <Link to={`/products/${product.id}`}>View Details</Link>
+                  <Link to={`/products/${product._id}`}>View Details</Link>
                 </Button>
               </div>
             ))}
@@ -130,7 +152,7 @@ export default function Home() {
               ? Array.from({ length: 3 }).map((_, index) => <SkeletonCard key={index} />)
               : products.map((product) => (
                   <motion.article 
-                    key={product.id} 
+                    key={product._id} 
                     whileHover={{ y: -6, scale: 1.01 }} 
                     className="group overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white/80 shadow-sm backdrop-blur"
                   >
@@ -142,17 +164,19 @@ export default function Home() {
                     <div className="p-6">
                       <div className="flex items-center justify-between">
                         <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">
-                          {product.badge || 'Popular'}
+                          {product.bottleSize}
                         </span>
-                        <span className="text-sm text-slate-500">{product.category || 'Water'}</span>
+                        <span className="text-sm text-slate-500">{product.isAvailable ? 'Available' : 'Out of Stock'}</span>
                       </div>
                       <h3 className="mt-4 font-display text-xl font-semibold">{product.name}</h3>
-                      <p className="mt-2 text-sm text-slate-600">{product.subtitle || ''}</p>
-                      <p className="mt-4 text-sm leading-7 text-slate-600">{product.description || ''}</p>
+                      <p className="mt-2 text-sm text-slate-600">{product.description}</p>
+                      <p className="mt-4 text-sm leading-7 text-slate-600">
+                        <strong>MRP:</strong> ₹{product.mrpPerBottle}/bottle | <strong>Wholesale:</strong> ₹{product.wholesalePrice}/box
+                      </p>
                       <div className="mt-6 flex items-center justify-between">
-                        <p className="text-lg font-semibold text-slate-900">₹{product.wholesale_price}</p>
+                        <p className="text-lg font-semibold text-slate-900">₹{product.wholesalePrice}</p>
                         <Link 
-                          to={`/products/${product.id}`} 
+                          to={`/products/${product._id}`} 
                           className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700"
                         >
                           View details <ArrowRight size={16} />

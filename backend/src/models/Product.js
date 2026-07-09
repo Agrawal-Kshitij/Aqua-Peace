@@ -4,50 +4,45 @@ const productSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'Please provide product name'],
+      required: [true, 'Product name is required'],
       trim: true,
       maxlength: [100, 'Product name cannot exceed 100 characters'],
     },
-    size: {
+    bottleSize: {
       type: String,
-      required: [true, 'Please provide product size'],
+      required: [true, 'Bottle size is required'],
       enum: ['250ml', '500ml', '750ml', '1L', '1.5L', '2L'],
     },
-    packSize: {
+    bottlesPerBox: {
       type: Number,
-      required: [true, 'Please provide pack size (number of bottles per box)'],
-      min: [1, 'Pack size must be at least 1'],
+      required: [true, 'Bottles per box is required'],
+      min: [1, 'Bottles per box must be at least 1'],
     },
-    mrp: {
+    mrpPerBottle: {
       type: Number,
-      required: [true, 'Please provide MRP'],
+      required: [true, 'MRP per bottle is required'],
       min: [0, 'MRP cannot be negative'],
     },
     wholesalePrice: {
       type: Number,
-      required: [true, 'Please provide wholesale price'],
+      required: [true, 'Wholesale price is required'],
       min: [0, 'Wholesale price cannot be negative'],
     },
     stock: {
       type: Number,
-      required: [true, 'Please provide stock quantity'],
+      required: [true, 'Stock quantity is required'],
       default: 0,
       min: [0, 'Stock cannot be negative'],
     },
     image: {
       type: String,
-      required: [true, 'Please provide product image URL'],
+      required: [true, 'Product image URL is required'],
     },
     description: {
       type: String,
       maxlength: [1000, 'Description cannot exceed 1000 characters'],
     },
-    category: {
-      type: String,
-      enum: ['standard', 'premium', 'bulk'],
-      default: 'standard',
-    },
-    isActive: {
+    isAvailable: {
       type: Boolean,
       default: true,
     },
@@ -56,7 +51,7 @@ const productSchema = new mongoose.Schema(
 );
 
 // Index for frequently queried fields
-productSchema.index({ name: 1, size: 1 });
+productSchema.index({ name: 1, bottleSize: 1 });
 
 const Product = mongoose.model('Product', productSchema);
 

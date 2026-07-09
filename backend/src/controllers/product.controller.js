@@ -24,12 +24,11 @@ export const createProduct = asyncErrorWrapper(async (req, res) => {
 });
 
 export const getAllProducts = asyncErrorWrapper(async (req, res) => {
-  const { category, size, name, page = 1, limit = 10 } = req.query;
+  const { bottleSize, name, page = 1, limit = 10 } = req.query;
 
-  const filters = {};
-  if (category) filters.category = category;
-  if (size) filters.size = size;
-  if (name) filters.name = name;
+  const filters = { isAvailable: true };
+  if (bottleSize) filters.bottleSize = bottleSize;
+  if (name) filters.name = { $regex: name, $options: 'i' };
 
   const data = await productService.getAllProducts(
     filters,
@@ -87,12 +86,21 @@ export const getProductsByCategory = asyncErrorWrapper(async (req, res) => {
   const { category } = req.params;
   const { limit = 10 } = req.query;
 
-  const products = await productService.getProductsByCategory(
-    category,
+  // Map category to bottle size for backward compatibility
+  const bottleSizeMap = {
+    small: '500ml',
+    medium: '1L',
+    large: '1.5L',
+  };
+
+  const bottleSize = bottleSizeMap[category] || category;
+
+  const products = await productService.getProductsByBottleSize(
+    bottleSize,
     parseInt(limit)
   );
 
   res.status(200).json(
-    new ApiResponse(200, products, 'Products retrieved by category')
+    new ApiResponse(200, products, 'Products retrieved by bottle size')
   );
 });
