@@ -1,39 +1,85 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Filter, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { SectionHeading } from '../components/SectionHeading';
 import { products } from '../data/mockData';
 
 function Products() {
   return (
-    <div className="px-4 py-16 sm:px-6 lg:px-8">
+    <div className="px-4 py-16 sm:px-6 lg:px-8 bg-white">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow="Products" title="A considered collection for elevated hydration" description="Every format is selected for purity, practicality, and subtle visual impact." />
-        <div className="mt-8 flex flex-col gap-4 rounded-[2rem] border border-slate-200/70 bg-white/75 p-4 shadow-sm backdrop-blur md:flex-row md:items-center md:justify-between">
-          <label className="flex items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+        <div className="text-center mb-12">
+          <p className="text-accent font-semibold text-sm uppercase tracking-widest">Our Products</p>
+          <h1 className="font-display text-5xl font-bold text-primary mt-3">Premium Packaged Water</h1>
+          <p className="text-slate-600 mt-4 max-w-2xl mx-auto">Wholesale boxes of premium Himalayan mineral water. Choose your size and order today.</p>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-blue-100 bg-blue-50/50 p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+          <label className="flex items-center gap-3 rounded-full border border-blue-200 bg-white px-4 py-3 text-sm text-slate-600">
             <Search size={16} />
-            <input className="w-full bg-transparent outline-none" placeholder="Search formats" />
+            <input className="w-full bg-transparent outline-none" placeholder="Search products..." />
           </label>
-          <button className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
+          <button className="inline-flex items-center justify-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-3 text-sm font-semibold text-primary hover:bg-blue-50 transition">
             <Filter size={16} /> Filter
           </button>
         </div>
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
           {products.map((product) => (
-            <motion.article key={product.id} whileHover={{ y: -4 }} className="rounded-[2rem] border border-slate-200/70 bg-white/80 p-4 shadow-sm">
-              <img src={product.image} alt={product.name} className="h-56 w-full rounded-[1.4rem] object-cover" />
-              <div className="p-3 pt-5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-700">{product.badge}</span>
-                  <span className="text-sm text-slate-500">{product.category}</span>
+            <motion.article
+              key={product.id}
+              whileHover={{ y: -8 }}
+              className="rounded-3xl overflow-hidden border border-blue-100 bg-white shadow-lg hover:shadow-2xl transition group"
+            >
+              <div className="relative overflow-hidden h-80 bg-gradient-to-br from-blue-100 to-blue-50">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent" />
+              </div>
+
+              <div className="p-8">
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <p className="text-accent font-semibold text-sm uppercase tracking-widest">Peace Aqua</p>
+                    <h3 className="font-display text-2xl font-bold text-primary mt-1">{product.name}</h3>
+                  </div>
+                  <span className="rounded-full bg-accent/10 text-accent px-3 py-1 text-xs font-semibold">
+                    {product.badge}
+                  </span>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-semibold">{product.name}</h3>
-                <p className="mt-2 text-sm text-slate-600">{product.subtitle}</p>
-                <p className="mt-4 text-sm leading-7 text-slate-600">{product.description}</p>
-                <div className="mt-6 flex items-center justify-between">
-                  <p className="text-lg font-semibold text-slate-900">${product.price.toFixed(2)}</p>
-                  <Link to={`/products/${product.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700">View <ArrowRight size={16} /></Link>
+
+                <p className="text-slate-600 text-sm mb-6">{product.subtitle}</p>
+
+                <div className="grid grid-cols-2 gap-4 mb-6 p-4 rounded-2xl bg-blue-50">
+                  <div>
+                    <p className="text-slate-600 text-xs uppercase tracking-widest">Wholesale Price</p>
+                    <p className="font-display text-2xl font-bold text-primary">₹{product.wholesale_price}</p>
+                  </div>
+                  <div>
+                    <p className="text-slate-600 text-xs uppercase tracking-widest">Per Box</p>
+                    <p className="text-slate-600 text-sm">{product.box_quantity} bottles</p>
+                  </div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div className="text-center p-3 rounded-lg bg-blue-50">
+                    <p className="text-slate-600 text-xs mb-1">MRP per bottle</p>
+                    <p className="font-semibold text-primary">₹{product.per_bottle}</p>
+                  </div>
+                  <div className="text-center p-3 rounded-lg bg-blue-50">
+                    <p className="text-slate-600 text-xs mb-1">Size</p>
+                    <p className="font-semibold text-primary">{product.size}</p>
+                  </div>
+                </div>
+
+                <Link
+                  to={`/products/${product.id}`}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-white px-6 py-3 font-semibold hover:bg-blue-700 transition"
+                >
+                  View Details <ArrowRight size={18} />
+                </Link>
               </div>
             </motion.article>
           ))}

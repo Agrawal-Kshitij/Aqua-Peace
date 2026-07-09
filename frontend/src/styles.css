@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,14 +7,14 @@
 :root {
   color-scheme: light;
   font-family: 'Inter', sans-serif;
-  background: #f8fdfe;
-  color: #052a31;
+  background: #FFFFFF;
+  color: #0B4F8C;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f7fcfe 0%, #ebf9fc 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #E8F4FB 100%);
 }
 
 * {
@@ -26,6 +26,18 @@ html {
 }
 
 ::selection {
-  background: rgba(18, 168, 190, 0.18);
-  color: #052a31;
+  background: rgba(11, 79, 140, 0.15);
+  color: #0B4F8C;
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Premium gradient */
+.gradient-premium {
+  background: linear-gradient(135deg, #0B4F8C 0%, #1E90FF 100%);
 }
