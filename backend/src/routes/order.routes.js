@@ -1,5 +1,6 @@
 import express from 'express';
 import * as orderController from '../controllers/order.controller.js';
+import { authMiddleware, adminMiddleware } from '../middleware/auth.middleware.js';
 
 const router = express.Router();
 
@@ -7,20 +8,21 @@ const router = express.Router();
 // Create new order (guest checkout)
 router.post('/', orderController.createOrder);
 
-// Get all orders (admin)
-router.get('/', orderController.getAllOrders);
+// Protected Routes (require authentication)
+// Get single order by ID (users can view their orders by ID)
+router.get('/:id', authMiddleware, orderController.getOrderById);
+
+// Admin Routes (all require authentication and admin role)
+// Get all orders (admin only)
+router.get('/', authMiddleware, adminMiddleware, orderController.getAllOrders);
 
 // Get order summary (admin dashboard)
-router.get('/summary/dashboard', orderController.getOrderSummary);
+router.get('/summary/dashboard', authMiddleware, adminMiddleware, orderController.getOrderSummary);
 
-// Get single order by ID
-router.get('/:id', orderController.getOrderById);
+// Update order status (admin only)
+router.patch('/:id/status', authMiddleware, adminMiddleware, orderController.updateOrderStatus);
 
-// Admin Routes
-// Update order status
-router.patch('/:id/status', orderController.updateOrderStatus);
-
-// Delete order
-router.delete('/:id', orderController.deleteOrder);
+// Delete order (admin only)
+router.delete('/:id', authMiddleware, adminMiddleware, orderController.deleteOrder);
 
 export default router;

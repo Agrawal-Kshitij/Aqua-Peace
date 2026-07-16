@@ -9,7 +9,19 @@ const api = axios.create({
   },
 });
 
-// Error handling interceptor
+// Request interceptor to add token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor for error handling
 api.interceptors.response.use(
   response => response,
   error => {
@@ -50,6 +62,17 @@ export const productAPI = {
   updateProduct: (id, data) => 
     api.patch(`/products/${id}`, data),
 
+  // Upload product image
+  uploadImage: (id, file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return api.post(`/products/${id}/upload-image`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
   // Delete product (admin)
   delete: (id) => 
     api.delete(`/products/${id}`),
@@ -57,6 +80,32 @@ export const productAPI = {
   // Delete product
   deleteProduct: (id) => 
     api.delete(`/products/${id}`),
+};
+
+export const authAPI = {
+  // User signup
+  signup: (data) => 
+    api.post('/auth/signup', data),
+
+  // User login
+  login: (data) => 
+    api.post('/auth/login', data),
+
+  // Refresh token
+  refreshToken: (refreshToken) => 
+    api.post('/auth/refresh-token', { refreshToken }),
+
+  // Logout
+  logout: () => 
+    api.post('/auth/logout'),
+
+  // Get user profile
+  getProfile: () => 
+    api.get('/auth/profile'),
+
+  // Update user profile
+  updateProfile: (data) => 
+    api.patch('/auth/profile', data),
 };
 
 export const orderAPI = {

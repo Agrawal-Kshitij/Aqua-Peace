@@ -23,7 +23,14 @@ function ProductDetails() {
           animate={{ opacity: 1, y: 0 }}
           className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-100 to-blue-50 shadow-lg"
         >
-          <img src={product.image} alt={product.name} className="h-96 w-full object-cover" />
+          <img 
+            src={product.cloudinary_url || product.image} 
+            alt={product.name} 
+            className="h-96 w-full object-cover"
+            onError={(e) => {
+              e.target.src = 'https://via.placeholder.com/400x300?text=Image+Error';
+            }}
+          />
         </motion.div>
 
         <motion.div

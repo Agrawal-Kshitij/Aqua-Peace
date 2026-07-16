@@ -112,9 +112,12 @@ function Products() {
               >
                 <div className="relative overflow-hidden h-80 bg-gradient-to-br from-blue-100 to-blue-50">
                   <img
-                    src={product.image}
+                    src={product.cloudinary_url || product.image}
                     alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    onError={(e) => {
+                      e.target.src = 'https://via.placeholder.com/400x300?text=Image+Error';
+                    }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent" />
                 </div>

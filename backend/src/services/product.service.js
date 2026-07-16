@@ -1,5 +1,6 @@
 import Product from '../models/Product.js';
 import ApiError from '../utils/ApiError.js';
+import { uploadImageToCloudinary, deleteImageFromCloudinary } from '../utils/cloudinaryHelper.js';
 
 export const createProduct = async (productData) => {
   try {
@@ -7,6 +8,44 @@ export const createProduct = async (productData) => {
     return product;
   } catch (error) {
     throw error;
+  }
+};
+
+export const uploadProductImage = async (productId, fileBuffer) => {
+  try {
+    if (!fileBuffer) {
+      throw new ApiError(400, 'No image file provided');
+    }
+
+    // Get existing product to check for old image
+    const product = await Product.findById(productId);
+    if (!product) {
+      throw new ApiError(404, 'Product not found');
+    }
+
+    // Upload new image to Cloudinary
+    const uploadResult = await uploadImageToCloudinary(fileBuffer, 'peace-aqua/products');
+
+    // Delete old image if it exists
+    if (product.cloudinary_public_id) {
+      await deleteImageFromCloudinary(product.cloudinary_public_id);
+    }
+
+    // Update product with new image URLs
+    const updatedProduct = await Product.findByIdAndUpdate(
+      productId,
+      {
+        image: uploadResult.secure_url,
+        cloudinary_url: uploadResult.secure_url,
+        cloudinary_public_id: uploadResult.public_id,
+      },
+      { new: true }
+    );
+
+    return updatedProduct;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(500, 'Failed to upload image: ' + error.message);
   }
 };
 
@@ -79,17 +118,25 @@ export const updateProduct = async (productId, updateData) => {
 
 export const deleteProduct = async (productId) => {
   try {
-    const product = await Product.findByIdAndUpdate(
-      productId,
-      { isAvailable: false },
-      { new: true }
-    );
+    const product = await Product.findById(productId);
 
     if (!product) {
       throw new ApiError(404, 'Product not found');
     }
 
-    return product;
+    // Delete image from Cloudinary if it exists
+    if (product.cloudinary_public_id) {
+      await deleteImageFromCloudinary(product.cloudinary_public_id);
+    }
+
+    // Mark product as unavailable (soft delete)
+    const updatedProduct = await Product.findByIdAndUpdate(
+      productId,
+      { isAvailable: false },
+      { new: true }
+    );
+
+    return updatedProduct;
   } catch (error) {
     throw error;
   }

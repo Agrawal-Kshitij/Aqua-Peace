@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Menu, X, Sparkles, ShoppingBag, UserCircle2 } from 'lucide-react';
+import { Menu, X, Sparkles, ShoppingBag, UserCircle2, LogOut, Settings, ShoppingCart as Orders } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import authService from '../services/auth.service';
 
 const navItems = [
   { name: 'Home', path: '/' },
@@ -13,7 +14,10 @@ const navItems = [
 export function Layout({ children }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -25,6 +29,22 @@ export function Layout({ children }) {
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const loggedInUser = authService.getUser();
+    setUser(loggedInUser);
+  }, [location.pathname]);
+
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+      setUser(null);
+      setIsUserMenuOpen(false);
+      navigate('/');
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-transparent text-primary">
@@ -58,9 +78,69 @@ export function Layout({ children }) {
             <Link to="/cart" className="hidden rounded-full border border-blue-200 bg-white/80 p-2.5 text-primary shadow-sm transition hover:border-accent hover:text-accent hover:bg-accent/10 sm:inline-flex">
               <ShoppingBag size={18} />
             </Link>
-            <Link to="/login" className="hidden rounded-full border border-blue-200 bg-white/80 p-2.5 text-primary shadow-sm transition hover:border-accent hover:text-accent hover:bg-accent/10 sm:inline-flex">
-              <UserCircle2 size={18} />
-            </Link>
+
+            {user ? (
+              <div className="relative hidden sm:block">
+                <button
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-2 text-sm font-medium text-primary shadow-sm transition hover:border-accent hover:bg-accent/10"
+                >
+                  <UserCircle2 size={18} />
+                  <span className="hidden md:inline">{user.fullName?.split(' ')[0]}</span>
+                </button>
+
+                {isUserMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute right-0 mt-2 w-48 rounded-lg border border-blue-200 bg-white shadow-lg z-50"
+                  >
+                    <div className="px-4 py-3 border-b border-blue-100">
+                      <p className="text-sm font-medium text-primary">{user.fullName}</p>
+                      <p className="text-xs text-slate-500">{user.email}</p>
+                    </div>
+                    <Link
+                      to="/profile"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-blue-50"
+                    >
+                      <Settings size={16} />
+                      Profile
+                    </Link>
+                    <Link
+                      to="/orders"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-blue-50"
+                    >
+                      <Orders size={16} />
+                      My Orders
+                    </Link>
+                    {user.role === 'admin' && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setIsUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 border-t border-blue-100 hover:bg-blue-50 text-accent font-medium"
+                      >
+                        <Settings size={16} />
+                        Admin Panel
+                      </Link>
+                    )}
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 border-t border-blue-100 hover:bg-red-50"
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  </motion.div>
+                )}
+              </div>
+            ) : (
+              <Link to="/login" className="hidden rounded-full border border-blue-200 bg-white/80 p-2.5 text-primary shadow-sm transition hover:border-accent hover:text-accent hover:bg-accent/10 sm:inline-flex">
+                <UserCircle2 size={18} />
+              </Link>
+            )}
+
             <button className="rounded-full border border-blue-200 bg-white/80 p-2.5 text-primary shadow-sm transition hover:border-accent hover:text-accent md:hidden" onClick={() => setIsOpen((v) => !v)}>
               {isOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -76,7 +156,20 @@ export function Layout({ children }) {
                 </NavLink>
               ))}
               <Link to="/cart" className="rounded-2xl px-3 py-2 text-sm font-medium text-primary hover:bg-blue-50">Cart</Link>
-              <Link to="/login" className="rounded-2xl px-3 py-2 text-sm font-medium text-primary hover:bg-blue-50">Login</Link>
+              {user ? (
+                <>
+                  <Link to="/profile" className="rounded-2xl px-3 py-2 text-sm font-medium text-primary hover:bg-blue-50">Profile</Link>
+                  <Link to="/orders" className="rounded-2xl px-3 py-2 text-sm font-medium text-primary hover:bg-blue-50">My Orders</Link>
+                  {user.role === 'admin' && (
+                    <Link to="/admin" className="rounded-2xl px-3 py-2 text-sm font-medium text-accent hover:bg-blue-50">Admin Panel</Link>
+                  )}
+                  <button onClick={handleLogout} className="rounded-2xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 text-left">
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link to="/login" className="rounded-2xl px-3 py-2 text-sm font-medium text-primary hover:bg-blue-50">Login</Link>
+              )}
             </div>
           </motion.div>
         )}

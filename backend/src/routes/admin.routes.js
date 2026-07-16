@@ -1,7 +1,11 @@
 import express from 'express';
 import * as adminController from '../controllers/admin.controller.js';
+import { authMiddleware, adminMiddleware } from '../middleware/auth.middleware.js';
 
 const router = express.Router();
+
+// All admin routes require authentication and admin role
+router.use(authMiddleware, adminMiddleware);
 
 // Dashboard
 router.get('/dashboard', adminController.getDashboardStats);

@@ -38,6 +38,15 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Product image URL is required'],
     },
+    // Cloudinary image fields
+    cloudinary_url: {
+      type: String,
+      default: null,
+    },
+    cloudinary_public_id: {
+      type: String,
+      default: null,
+    },
     description: {
       type: String,
       maxlength: [1000, 'Description cannot exceed 1000 characters'],

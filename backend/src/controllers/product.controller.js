@@ -4,6 +4,21 @@ import ApiError from '../utils/ApiError.js';
 import * as productService from '../services/product.service.js';
 import productValidation from '../validations/product.validation.js';
 
+export const uploadProductImage = asyncErrorWrapper(async (req, res) => {
+  const { id } = req.params;
+
+  if (!req.file) {
+    throw new ApiError(400, 'No image file provided');
+  }
+
+  // Upload image and update product
+  const product = await productService.uploadProductImage(id, req.file.buffer);
+
+  res.status(200).json(
+    new ApiResponse(200, product, 'Product image uploaded successfully')
+  );
+});
+
 export const createProduct = asyncErrorWrapper(async (req, res) => {
   // Validate input
   const { error, value } = productValidation.create.validate(req.body);

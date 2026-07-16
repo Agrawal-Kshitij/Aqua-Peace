@@ -157,7 +157,7 @@ export default function Home() {
                     className="group overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white/80 shadow-sm backdrop-blur"
                   >
                     <img 
-                      src={product.image || 'https://via.placeholder.com/400x300'} 
+                      src={product.cloudinary_url || product.image || 'https://via.placeholder.com/400x300'} 
                       alt={product.name} 
                       className="h-56 w-full object-cover transition duration-700 group-hover:scale-105" 
                     />

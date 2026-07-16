@@ -1,11 +1,12 @@
 /**
- * Seed Script - Populate MongoDB with initial product data
+ * Seed Script - Populate MongoDB with initial product and user data
  * Run with: node src/scripts/seed.js
  */
 
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import Product from '../models/Product.js';
+import User from '../models/User.js';
 
 dotenv.config();
 
@@ -36,6 +37,27 @@ const seedProducts = [
   },
 ];
 
+const seedUsers = [
+  {
+    fullName: 'Admin User',
+    email: 'admin@peaceaqua.com',
+    phoneNumber: '9876543210',
+    password: 'Admin@123',
+    role: 'admin',
+    isActive: true,
+    isEmailVerified: true,
+  },
+  {
+    fullName: 'Test User',
+    email: 'user@peaceaqua.com',
+    phoneNumber: '9123456789',
+    password: 'User@123',
+    role: 'customer',
+    isActive: true,
+    isEmailVerified: true,
+  },
+];
+
 async function seedDatabase() {
   try {
     // Connect to MongoDB
@@ -43,15 +65,21 @@ async function seedDatabase() {
     await mongoose.connect(MONGODB_URI);
     console.log('✓ Connected to MongoDB');
 
-    // Clear existing products
-    console.log('🔄 Clearing existing products...');
-    const deleteResult = await Product.deleteMany({});
-    console.log(`✓ Deleted ${deleteResult.deletedCount} existing products`);
+    // Clear existing data
+    console.log('🔄 Clearing existing data...');
+    const deletedProducts = await Product.deleteMany({});
+    const deletedUsers = await User.deleteMany({});
+    console.log(`✓ Deleted ${deletedProducts.deletedCount} products and ${deletedUsers.deletedCount} users`);
 
     // Insert seed products
     console.log('🔄 Seeding products...');
     const insertedProducts = await Product.insertMany(seedProducts);
     console.log(`✓ Successfully seeded ${insertedProducts.length} products`);
+
+    // Insert seed users
+    console.log('🔄 Seeding users...');
+    const insertedUsers = await User.insertMany(seedUsers);
+    console.log(`✓ Successfully seeded ${insertedUsers.length} users`);
 
     // Display inserted products
     console.log('\n📦 Seeded Products:');
@@ -65,6 +93,26 @@ async function seedDatabase() {
       console.log(`   - Available: ${product.isAvailable ? 'Yes' : 'No'}`);
       console.log(`   - ID: ${product._id}`);
     });
+
+    // Display inserted users
+    console.log('\n👥 Seeded Users:');
+    insertedUsers.forEach((user, index) => {
+      console.log(`\n${index + 1}. ${user.fullName}`);
+      console.log(`   - Email: ${user.email}`);
+      console.log(`   - Phone: ${user.phoneNumber}`);
+      console.log(`   - Role: ${user.role}`);
+      console.log(`   - Status: ${user.isActive ? 'Active' : 'Inactive'}`);
+      console.log(`   - Email Verified: ${user.isEmailVerified ? 'Yes' : 'No'}`);
+      console.log(`   - ID: ${user._id}`);
+    });
+
+    console.log('\n🔐 Test Credentials:');
+    console.log('\n📧 Admin Account:');
+    console.log('   Email: admin@peaceaqua.com');
+    console.log('   Password: Admin@123');
+    console.log('\n👤 Regular User Account:');
+    console.log('   Email: user@peaceaqua.com');
+    console.log('   Password: User@123');
 
     // Verify data
     console.log('\n✓ Seed script completed successfully!');
